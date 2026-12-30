@@ -15,9 +15,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
-# Optionally install heavy ML packages at build time when deploying real inference:
-# docker build --build-arg INSTALL_ML=true .
-ARG INSTALL_ML=false
+# Install CPU-only PyTorch and the existing ML inference packages for Railway.
+ARG INSTALL_ML=true
 RUN if [ "$INSTALL_ML" = "true" ]; then \
       pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio && \
       pip install "pyannote.audio>=4.0.0" "speechbrain>=1.0.0" "openai-whisper>=20231117"; \
