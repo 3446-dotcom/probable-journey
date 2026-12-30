@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Speaker {
+  id          String        @id @default(uuid())
+  name        String        @unique
+  embedding   Json
+  sampleCount Int           @default(1) @map("sample_count")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  samples     VoiceSample[]
+
+  @@map("speakers")
+}
+
+model VoiceSample {
+  id        String   @id @default(uuid())
+  speakerId String   @map("speaker_id")
+  filename  String
+  embedding Json
+  createdAt DateTime @default(now()) @map("created_at")
+  speaker   Speaker  @relation(fields: [speakerId], references: [id], onDelete: Cascade)
+
+  @@map("voice_samples")
+}
+
+model AnalysisRun {
+  id              String   @id @default(uuid())
+  filename        String
+  durationSec     Float    @default(0) @map("duration_sec")
+  speakerCount    Int      @default(0) @map("speaker_count")
+  overlapDetected Boolean  @default(false) @map("overlap_detected")
+  segmentsJson    Json     @map("segments_json")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("analysis_runs")
+}
